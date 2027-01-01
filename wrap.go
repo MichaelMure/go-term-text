@@ -283,6 +283,17 @@ func softwrapLine(line string, lineWidth int) string {
 				splitWidth += width
 			}
 			left, right := splitWord(pop(), splitWidth)
+			if left == "" {
+				// the chunk cannot fit any character in the available width
+				// (eg. a double-width character with a single column left).
+				// emit the chunk as-is
+				outputString(right)
+				if !empty() {
+					out.WriteRune('\n')
+				}
+				width = 0
+				continue
+			}
 			// remainder is pushed back to the stack for next round
 			push(right)
 			outputString(left)

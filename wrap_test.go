@@ -120,6 +120,30 @@ func TestWrap(t *testing.T) {
 			"\x1b31m敏捷 A quick\n的狐狸 fox\n跳过 jumps\nover a lazy\n了一只懒狗\ndog。\x1b0m",
 			12,
 		},
+		// Handle a wide char with a single column available (#29)
+		{
+			"狐",
+			"狐",
+			1,
+		},
+		// Handle ASCII then a wide char, one column is left for a two-col char
+		{
+			"a狐",
+			"a\n狐",
+			1,
+		},
+		// Handle coloured wide char at width 1
+		{
+			"\x1b[31m狐\x1b[0m",
+			"\x1b[31m狐\x1b[0m",
+			1,
+		},
+		// Handle multiple wide chars at width 1
+		{
+			"狐狐",
+			"狐\n狐",
+			1,
+		},
 	}
 
 	for i, tc := range cases {
@@ -177,6 +201,12 @@ func TestWrapLeftPadded(t *testing.T) {
     priority, e.g. "[user pain](http://www.lostgarden.com/
     2008/05/improving-bug-triage-with-user-pain.html)".`,
 			58, 4,
+		},
+		// Handle single-column usable width for a wide char
+		{
+			"狐",
+			"  狐",
+			3, 2,
 		},
 	}
 
@@ -239,6 +269,12 @@ func TestWrapWithPadIndent(t *testing.T) {
       m/2008/05/improving-bug-triage-with-user-pain.html)"
       .`,
 			58, "  ", "      ",
+		},
+		// Handle single-column usable width for a wide char
+		{
+			"狐",
+			"  狐",
+			3, "  ", "",
 		},
 	}
 
@@ -310,9 +346,9 @@ func TestWrapWithPadIndentAlign(t *testing.T) {
 		{
 			"The Lorem ipsum text is typically composed of pseudo-Latin words. It is commonly used as placeholder text to examine or demonstrate the visual effects of various graphic design.",
 			"\x1b[31m狐狸跳过\x1b[0m     The Lorem ipsum text is typically composed of\n" +
-"\x1b[31m狐\x1b[0m pseudo-Latin words. It is commonly used as placeholder text\n" +
-"\x1b[31m狐\x1b[0m   to examine or demonstrate the visual effects of various\n" +
-"\x1b[31m狐\x1b[0m                       graphic design.",
+				"\x1b[31m狐\x1b[0m pseudo-Latin words. It is commonly used as placeholder text\n" +
+				"\x1b[31m狐\x1b[0m   to examine or demonstrate the visual effects of various\n" +
+				"\x1b[31m狐\x1b[0m                       graphic design.",
 			63, "\x1b[31m狐狸跳过\x1b[0m", "\x1b[31m狐\x1b[0m",
 			AlignCenter,
 		},
@@ -320,20 +356,20 @@ func TestWrapWithPadIndentAlign(t *testing.T) {
 		{
 			"The Lorem ipsum text is typically composed of pseudo-Latin words. It is commonly used as placeholder text to examine or demonstrate the visual effects of various graphic design.",
 			"⭬⭬⭬⭬⭬⭬⭬⭬⭬⭬⭬⭬⭬⭬⭬⭬⭬⭬⭬⭬\n" +
-			"<pad>The Lorem ipsum\n"+
-			"<pad>text is\n"+
-			"<pad>typically\n"+
-			"<pad>composed of\n"+
-			"<pad>pseudo-Latin\n"+
-			"<pad>words. It is\n"+
-			"<pad>commonly used\n"+
-			"<pad>as placeholder\n"+
-			"<pad>text to examine\n"+
-			"<pad>or demonstrate\n"+
-			"<pad>the visual\n"+
-			"<pad>effects of\n"+
-			"<pad>various graphic\n"+
-			"<pad>design.",
+				"<pad>The Lorem ipsum\n" +
+				"<pad>text is\n" +
+				"<pad>typically\n" +
+				"<pad>composed of\n" +
+				"<pad>pseudo-Latin\n" +
+				"<pad>words. It is\n" +
+				"<pad>commonly used\n" +
+				"<pad>as placeholder\n" +
+				"<pad>text to examine\n" +
+				"<pad>or demonstrate\n" +
+				"<pad>the visual\n" +
+				"<pad>effects of\n" +
+				"<pad>various graphic\n" +
+				"<pad>design.",
 			20, "<indentindentindent>", "<pad>",
 			AlignLeft,
 		},
