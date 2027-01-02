@@ -7,9 +7,10 @@ import (
 )
 
 type wrapOpts struct {
-	indent string
-	pad    string
-	align  Alignment
+	indent    string
+	indentSet bool
+	pad       string
+	align     Alignment
 }
 
 // WrapOption is a functional option for the Wrap() function
@@ -33,6 +34,7 @@ func WrapPadded(padLen int) WrapOption {
 func WrapIndent(indent string) WrapOption {
 	return func(opts *wrapOpts) {
 		opts.indent = indent
+		opts.indentSet = true
 	}
 }
 
@@ -54,7 +56,7 @@ func allWrapOpts(opts []WrapOption) *wrapOpts {
 	for _, opt := range opts {
 		opt(wrapOpts)
 	}
-	if wrapOpts.indent == "" {
+	if !wrapOpts.indentSet {
 		wrapOpts.indent = wrapOpts.pad
 	}
 	return wrapOpts
