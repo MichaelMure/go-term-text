@@ -161,6 +161,50 @@ func TestWrap(t *testing.T) {
 	}
 }
 
+func TestWrapNoIndent(t *testing.T) {
+	cases := []struct {
+		input, output string
+		lim           int
+		opts          []WrapOption
+	}{
+		// Handle an explicitly empty indent (#20)
+		{
+			"label: my text is here and should continue here",
+			"label: my text is here and\n      should continue here",
+			30,
+			[]WrapOption{WrapIndent(""), WrapPadded(6)},
+		},
+		// Handle continuation lines after the first line wraps
+		{
+			"The quick brown fox jumps over the lazy dog",
+			"The quick brown fox\n    jumps over the\n    lazy dog",
+			20,
+			[]WrapOption{WrapIndent(""), WrapPadded(4)},
+		},
+		// Handle a non-empty indent
+		{
+			"The quick brown fox jumps over the lazy dog",
+			"->The quick brown\n>>fox jumps over the\n>>lazy dog",
+			20,
+			[]WrapOption{WrapIndent("->"), WrapPad(">>")},
+		},
+	}
+
+	for i, tc := range cases {
+		actual, lines := Wrap(tc.input, tc.lim, tc.opts...)
+		if actual != tc.output {
+			t.Fatalf("Case %d Input:\n\n`%s`\n\nExpected Output:\n\n`%s`\n\nActual Output:\n\n`%s`",
+				i, tc.input, tc.output, actual)
+		}
+
+		expected := len(strings.Split(tc.output, "\n"))
+		if expected != lines {
+			t.Fatalf("Case %d Nb lines mismatch\nExpected:%d\nActual:%d",
+				i, expected, lines)
+		}
+	}
+}
+
 func BenchmarkWrap(b *testing.B) {
 	b.ReportAllocs()
 	for i := 0; i < b.N; i++ {
